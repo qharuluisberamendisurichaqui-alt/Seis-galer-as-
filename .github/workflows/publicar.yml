@@ -1,0 +1,25 @@
+name: Publicar
+on: [push, workflow_dispatch]
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.d.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v6
+      - run: |
+          unzip -q '*.zip' -d x
+          cd "$(dirname "$(find x -name package.json | head -1)")"
+          npm install
+          npm run build
+          mv dist "$GITHUB_WORKSPACE/sitio"
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: sitio
+      - id: d
+        uses: actions/deploy-pages@v5
